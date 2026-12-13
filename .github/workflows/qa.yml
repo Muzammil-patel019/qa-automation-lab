@@ -1,0 +1,110 @@
+name: QA Automation Lab
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chrome, firefox]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: automation/pom.xml
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Start isolated sandbox
+        run: |
+          node tools/serve.cjs > sandbox.log 2>&1 &
+          for attempt in {1..30}; do
+            if curl --fail --silent http://127.0.0.1:4173/api/lab?action=health; then exit 0; fi
+            sleep 1
+          done
+          cat sandbox.log; exit 1
+      - name: Run Java Selenium BDD and API suite
+        working-directory: automation
+        run: mvn -B clean test -Dbrowser=${{ matrix.browser }}
+      - name: Generate Allure HTML report
+        if: always()
+        working-directory: automation
+        run: |
+          if [ -d target/allure-results ]; then
+            npx --yes allure-commandline@2.32.0 generate target/allure-results --clean -o target/allure-report
+          fi
+      - name: Archive evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-evidence-${{ matrix.browser }}
+          path: |
+            automation/target/surefire-reports
+            automation/target/cucumber.json
+            automation/target/cucumber.xml
+            automation/target/screenshots
+            automation/target/allure-results
+            automation/target/allure-report
+            sandbox.log
+          if-no-files-found: warn
+  controlled-failure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: automation/pom.xml
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Start isolated sandbox
+        run: |
+          node tools/serve.cjs > sandbox.log 2>&1 &
+          for attempt in {1..30}; do
+            if curl --fail --silent http://127.0.0.1:4173/api/lab?action=health; then exit 0; fi
+            sleep 1
+          done
+          cat sandbox.log; exit 1
+      - name: Demonstrate and verify controlled assertion failure
+        working-directory: automation
+        run: |
+          set +e
+          mvn -B clean test -Dbrowser=chrome -Dtest=RunCucumberTest -Dcucumber.filter.tags=@seeded
+          status=$?
+          set -e
+          test "$status" -ne 0
+          python ../tools/check_seeded_failure.py
+      - name: Generate controlled-failure Allure HTML
+        if: always()
+        working-directory: automation
+        run: |
+          if [ -d target/allure-results ]; then
+            npx --yes allure-commandline@2.32.0 generate target/allure-results --clean -o target/allure-report
+          fi
+      - name: Archive controlled-failure evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-evidence-controlled-failure
+          path: |
+            automation/target/surefire-reports
+            automation/target/cucumber.json
+            automation/target/cucumber.xml
+            automation/target/screenshots
+            automation/target/allure-results
+            automation/target/allure-report
+            sandbox.log
+          if-no-files-found: error

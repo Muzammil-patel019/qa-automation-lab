@@ -1,0 +1,5 @@
+automation/target/
+sandbox.log
+__pycache__/
+site/evidence/*.zip
+site/evidence/*.mp4

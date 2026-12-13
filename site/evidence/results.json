@@ -1,0 +1,146 @@
+{
+  "timestamp": "2026-12-13T22:08:56.723606+00:00",
+  "browser": "Chromium (Playwright) + HTTP contracts",
+  "results": [
+    {
+      "id": "UI-01",
+      "name": "Register valid fixture",
+      "status": "passed",
+      "durationMs": 326,
+      "browser": "Chromium via Playwright",
+      "detail": "Assertion satisfied.",
+      "start": 1797199734961,
+      "stop": 1797199735287
+    },
+    {
+      "id": "UI-02",
+      "name": "Reject invalid patient",
+      "status": "passed",
+      "durationMs": 215,
+      "browser": "Chromium via Playwright",
+      "detail": "Assertion satisfied.",
+      "start": 1797199735287,
+      "stop": 1797199735502
+    },
+    {
+      "id": "UI-03",
+      "name": "Reject duplicate accession",
+      "status": "passed",
+      "durationMs": 229,
+      "browser": "Chromium via Playwright",
+      "detail": "Assertion satisfied.",
+      "start": 1797199735502,
+      "stop": 1797199735731
+    },
+    {
+      "id": "UI-04",
+      "name": "Responsive registration",
+      "status": "passed",
+      "durationMs": 266,
+      "browser": "Chromium via Playwright",
+      "detail": "Assertion satisfied.",
+      "start": 1797199735731,
+      "stop": 1797199735997
+    },
+    {
+      "id": "REG-01",
+      "name": "Seeded screenshot assertion",
+      "status": "failed",
+      "durationMs": 362,
+      "browser": "Chromium via Playwright",
+      "detail": "Intentional seeded assertion failure. Expected 'INJECTED EXPECTATION', actual 'Registered \u00b7 LAB-0042 \u00b7 CBC'",
+      "start": 1797199735997,
+      "stop": 1797199736359
+    },
+    {
+      "id": "API-01",
+      "name": "Health contract",
+      "status": "passed",
+      "durationMs": 1,
+      "browser": "HTTP contract",
+      "detail": "Assertion satisfied.",
+      "start": 1797199736359,
+      "stop": 1797199736360
+    },
+    {
+      "id": "API-02",
+      "name": "Catalogue schema",
+      "status": "passed",
+      "durationMs": 1,
+      "browser": "HTTP contract",
+      "detail": "Assertion satisfied.",
+      "start": 1797199736360,
+      "stop": 1797199736361
+    },
+    {
+      "id": "API-03",
+      "name": "Unauthorized request",
+      "status": "passed",
+      "durationMs": 1,
+      "browser": "HTTP contract",
+      "detail": "Assertion satisfied.",
+      "start": 1797199736361,
+      "stop": 1797199736362
+    },
+    {
+      "id": "API-04",
+      "name": "Valid order",
+      "status": "passed",
+      "durationMs": 1,
+      "browser": "HTTP contract",
+      "detail": "Assertion satisfied.",
+      "start": 1797199736362,
+      "stop": 1797199736363
+    },
+    {
+      "id": "API-05",
+      "name": "Required fields",
+      "status": "passed",
+      "durationMs": 2,
+      "browser": "HTTP contract",
+      "detail": "Assertion satisfied.",
+      "start": 1797199736363,
+      "stop": 1797199736364
+    },
+    {
+      "id": "API-06",
+      "name": "Duplicate accession",
+      "status": "passed",
+      "durationMs": 1,
+      "browser": "HTTP contract",
+      "detail": "Assertion satisfied.",
+      "start": 1797199736364,
+      "stop": 1797199736365
+    },
+    {
+      "id": "API-07",
+      "name": "Role validation",
+      "status": "passed",
+      "durationMs": 1,
+      "browser": "HTTP contract",
+      "detail": "Assertion satisfied.",
+      "start": 1797199736365,
+      "stop": 1797199736366
+    },
+    {
+      "id": "API-08",
+      "name": "Invalid transition",
+      "status": "passed",
+      "durationMs": 1,
+      "browser": "HTTP contract",
+      "detail": "Assertion satisfied.",
+      "start": 1797199736366,
+      "stop": 1797199736366
+    },
+    {
+      "id": "API-09",
+      "name": "Approve completed",
+      "status": "passed",
+      "durationMs": 1,
+      "browser": "HTTP contract",
+      "detail": "Assertion satisfied.",
+      "start": 1797199736366,
+      "stop": 1797199736367
+    }
+  ]
+}

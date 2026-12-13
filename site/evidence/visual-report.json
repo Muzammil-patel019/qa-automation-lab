@@ -1,0 +1,21 @@
+{
+  "timestamp": "2026-12-13T22:26:02.173409+00:00",
+  "method": "Playwright screenshots + PIL pixel difference + Tesseract OCR",
+  "seededMutation": "LAB-0042 \u2192 LAB-0099, injected only in local fixture DOM",
+  "pixelsChanged": 721,
+  "percentChanged": 0.4549,
+  "baselineOcr": "Registered - LAB-0042 - CBC",
+  "candidateOcr": "Registered - LAB-0099 - CBC",
+  "checks": [
+    {
+      "id": "VIS-01",
+      "status": "passed",
+      "assertion": "Detect nonzero pixel difference"
+    },
+    {
+      "id": "OCR-01",
+      "status": "passed",
+      "assertion": "Detect changed accession via OCR"
+    }
+  ]
+}
