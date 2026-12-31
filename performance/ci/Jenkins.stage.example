@@ -1,0 +1,16 @@
+// Optional stage inside stages, after SQL validation. Provision JMETER_HOME on agent.
+stage('Local health benchmark') {
+  when { expression { env.RUN_BENCHMARK == 'true' } }
+  options { timeout(time: 8, unit: 'MINUTES') }
+  steps {
+    sh '''
+      python3 -m unittest discover -s performance -p 'test_*.py'
+      python3 performance/run.py --profile baseline --out "performance/results/build-$BUILD_NUMBER"
+    '''
+  }
+  post {
+    always {
+      archiveArtifacts artifacts: "performance/results/build-${env.BUILD_NUMBER}/**", allowEmptyArchive: true
+    }
+  }
+}
