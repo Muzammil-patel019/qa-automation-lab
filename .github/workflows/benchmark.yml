@@ -1,7 +1,5 @@
 name: Local sandbox benchmark
 on:
-  push:
-    branches: [feature/jmeter-performance-benchmark]
   workflow_dispatch:
     inputs:
       profile:
@@ -46,7 +44,7 @@ jobs:
         run: python -m unittest discover -s performance -p 'test_*.py'
       - name: Evaluate sandbox benchmark
         env:
-          PROFILE: ${{ inputs.profile || 'baseline' }}
+          PROFILE: ${{ inputs.profile }}
         run: |
           python performance/run.py --profile "$PROFILE" --out performance/results/ci
           test -s performance/results/ci/dashboard/index.html
@@ -60,7 +58,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: sandbox-${{ inputs.profile || 'baseline' }}-${{ github.run_id }}-${{ github.run_attempt }}
+          name: sandbox-${{ inputs.profile }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: performance/results/ci/
           if-no-files-found: warn
           retention-days: 14
