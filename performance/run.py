@@ -27,6 +27,10 @@ PROFILES = {
                      max_p95_ms=50, max_p99_ms=100, min_rps=40, max_error_pct=0),
     'load': dict(users=12, loops=250, warmup=20, ramp=3, pace_ms=50,
                  max_p95_ms=50, max_p99_ms=100, min_rps=120, max_error_pct=0),
+    'load50': dict(users=50, loops=250, warmup=20, ramp=5, pace_ms=50,
+                   max_p95_ms=50, max_p99_ms=100, min_rps=500, max_error_pct=0),
+    'load100': dict(users=100, loops=250, warmup=20, ramp=10, pace_ms=50,
+                    max_p95_ms=50, max_p99_ms=100, min_rps=1000, max_error_pct=0),
 }
 
 
@@ -44,11 +48,12 @@ def options(argv=None):
     for key in cfg:
         value = getattr(a, key)
         if value is not None:
-            if a.profile == 'smoke':
-                p.error('smoke is fixed at 2 x 3. Use baseline for custom settings.')
+            if a.profile in ('smoke', 'load50', 'load100'):
+                p.error(f'{a.profile} is fixed. Use baseline for custom settings up to 12 users.')
             cfg[key] = value
     if a.profile != 'smoke':
-        for k, lo, hi in [('users',1,12), ('loops',1,500), ('ramp',0,10),
+        user_limit = {'load50': 50, 'load100': 100}.get(a.profile, 12)
+        for k, lo, hi in [('users',1,user_limit), ('loops',1,500), ('ramp',0,10),
                           ('warmup',1,50), ('pace_ms',25,250), ('max_error_pct',0,100)]:
             if not lo <= cfg[k] <= hi:
                 p.error(f'{k} must be within {lo}..{hi}')
@@ -152,9 +157,13 @@ def analyse(out, cfg, port):
         raise ValueError('Unusable time window')
     n = len(measured)
     errors = sum(map(failed, measured))
+    # The barrier must release the whole group before any user finishes.
+    peak_users = max(int(r['grpThreads']) for r in measured)
+    if cfg['warmup'] and peak_users != cfg['users']:
+        raise ValueError(f'Expected {cfg["users"]} active users, saw {peak_users}')
     elapsed = percentiles([int(r['elapsed']) for r in measured])
     latency = percentiles([int(r['Latency']) for r in measured])
-    result = dict(samples=n, errors=errors, warmup_errors=warm_errors, error_pct=100*errors/n,
+    result = dict(samples=n, peak_users=peak_users, errors=errors, warmup_errors=warm_errors, error_pct=100*errors/n,
                   duration_ms=end-start, rps=1000*n/(end-start), elapsed_ms=elapsed,
                   latency_ms=latency, codes=dict(Counter(r['responseCode'] for r in measured)))
     checks = {'warmup': warm_errors == 0, 'error_rate': result['error_pct'] <= cfg['max_error_pct']}

@@ -18,7 +18,7 @@ class Metrics(unittest.TestCase):
         self.cfg = dict(run.PROFILES['baseline'], users=1, warmup=1, loops=100,
                         max_p95_ms=95, max_p99_ms=99, min_rps=10)
         self.rows = [dict(timeStamp=i*100, elapsed=i or 999, Latency=i//2, label='GET health',
-                          responseCode='200', threadName='Health users 1-1', success='true',
+                          responseCode='200', grpThreads=1, threadName='Health users 1-1', success='true',
                           URL='http://127.0.0.1:9876/api/lab?action=health') for i in range(101)]
         self.rows[0]['label'] = 'Warm-up'
         self.rows[0]['timeStamp'] = 0
@@ -70,6 +70,22 @@ class Metrics(unittest.TestCase):
                      ['--loops','2'],['--host','example.invalid'],['--min-rps','inf']]:
             with self.subTest(args=args), redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
                 run.options(['--profile','baseline'] + args)
+
+    def test_fixed_load_profiles(self):
+        for users in (50, 100):
+            args = ['--profile', f'load{users}']
+            _, cfg = run.options(args)
+            self.assertEqual(cfg, dict(run.PROFILES['load'], users=users,
+                                       ramp=users//10, min_rps=10*users))
+            for flags in (['--users', '101'], ['--pace-ms', '25'], ['--loops', '500']):
+                with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+                    run.options(args + flags)
+
+    def test_insufficient_active_users(self):
+        for row in self.rows:
+            row['grpThreads'] = 0
+        with self.assertRaisesRegex(ValueError, 'active users'):
+            self.stats()
 
     def test_plan_local_only(self):
         plan = ET.parse(run.PLAN)
