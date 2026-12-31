@@ -43,7 +43,7 @@ The public walkthrough uses a **browser-side DOM driver**, live HTTP and server-
 
 - SQL: `node tools/run_db_checks.cjs` executes four SQLite assertions (Node >=22.13).
 - Visual/OCR: `CHROMIUM_PATH=/path/to/chromium python tools/visual_regression.py` (Playwright, Pillow, Tesseract).
-- Performance: the hosted UI measures only five sequential health requests. To run the bundled bounded JMeter plan, start the local sandbox and execute `jmeter -n -t performance/lab-health.jmx -l target-health.jtl`. Do not target production services.
+- **Performance** — Run `python3 performance/run.py --profile baseline` with `JMETER_HOME` set to Apache JMeter 5.6.3. The runner starts the isolated Node sandbox, measures latency, throughput and errors, and produces a JMeter HTML dashboard, JTL and JSON. See the [benchmark guide](performance/README.md) for load profiles and CI. The browser demo runs five separate sequential requests.
 - Jenkins: the Jenkinsfile expects Java 21, Maven, Node 22, Chrome, Firefox and a shell-capable Linux agent. It archives reports and screenshots; Jenkins execution is not yet verified.
 - Traceability and fixture/defect exports are available in Engineering toolkit.
 
